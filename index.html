@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanguard AI — Coming soon</title>
+<meta name="description" content="Vanguard AI is coming soon.">
+<meta name="theme-color" content="#030613">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%235cbaff' d='M0 6h15l17 31L49 6h15L32 62Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030613;color:white;font-family:Arial,Helvetica,sans-serif}
+main{position:relative;height:100vh;height:100svh;min-height:320px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 76%,#1658c5,transparent 53%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+section{position:absolute;top:40%;transform:translateY(-50%);width:100%;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:clamp(21px,min(2.4vw,4.4vh),34px);letter-spacing:-.045em;font-weight:600}
+svg{width:1.38em;height:auto}
+h1{font-size:min(13.5vw,15vh,158px);letter-spacing:-.078em;font-weight:500;line-height:1.07;margin:.28em .07em 0 0;background:linear-gradient(white 40%,#bcd6ff);background-clip:text;color:transparent}
+footer{position:absolute;bottom:6%;display:flex;align-items:center;justify-content:center;width:100%;gap:20px;color:#bbcee8;font:12px monospace;letter-spacing:.16em}
+footer:before,footer:after{content:'';width:clamp(32px,6vw,100px);height:1px;background:linear-gradient(90deg,transparent,#527298)}
+footer:after{transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<main>
+<canvas aria-hidden="true"></canvas>
+<section>
+<div class="brand">
+<svg aria-hidden="true" viewBox="0 0 64 55">
+<path fill="#fff" d="M0 1h15l17 30L49 1h15L32 55Z"/>
+<path fill="#65ceff" d="M21 1h22L32 20Z"/>
+</svg>
+Vanguard AI</div>
+<h1>Coming soon</h1>
+</section>
+<footer>vanguard-ai.app</footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+function draw(){
+  const scale=Math.min(devicePixelRatio,2,2400/canvas.clientWidth);
+  const w=canvas.width=Math.round(canvas.clientWidth*scale);
+  const h=canvas.height=Math.round(canvas.clientHeight*scale);
+  let seed=2026;
+  function random(){seed=seed*16807%2147483647;return seed/2147483647}
+  const noise=Float32Array.from({length:65536},random);
+  function cloud(x,y){
+    const a=Math.floor(x),b=Math.floor(y),i=a+256*b;
+    const u=x-a,v=y-b;
+    return ((1-u)*noise[i&65535]+u*noise[(i+1)&65535])*(1-v)
+      + ((1-u)*noise[(i+256)&65535]+u*noise[(i+257)&65535])*v;
+  }
+  const curve=Math.min(.58,.38*w/h);
+  const frame=ctx.createImageData(w,h), pixels=frame.data;
+  for(let x=0;x<w;x++){
+    const dx=x/w-.5, edge=.683+dx*dx*curve;
+    const light=Math.exp(-dx*dx*13);
+    for(let y=0;y<h;y++){
+      const d=edge-y/h, i=4*(y*w+x);
+      let r=2,g=5,b=14;
+      if(d>=0){
+        const haze=Math.exp(-d*5)*(.22+.78*light);
+        const glow=Math.exp(-d*27)*(.35+.65*light);
+        r+=5*haze+21*glow;g+=45*haze+95*glow;b+=153*haze+160*glow;
+      }else{
+        const depth=Math.sqrt(-d);
+        const texture=cloud(x/110,depth*34)*.45+cloud(x/35,depth*100)*.32+
+          cloud(x/10,depth*350)*.16+random()*.07;
+        const ocean=Math.exp(d*21)*(.2+.8*light)*texture**2;
+        r+=43*ocean;g+=158*ocean;b+=330*ocean;
+      }
+      const rim=Math.exp(-Math.abs(d)*260)*(.3+.7*light);
+      const flare=light**8*Math.exp(-Math.abs(d)*60);
+      const grain=random()*3-1.5;
+      pixels[i]=r+rim*196+flare*100+grain;
+      pixels[i+1]=g+rim*231+flare*120+grain;
+      pixels[i+2]=b+rim*255+flare*130+grain;
+      pixels[i+3]=255;
+    }
+  }
+  ctx.putImageData(frame,0,0);
+  for(let n=0;n<w*h/(scale*scale*1100);n++){
+    const x=random()*w,y=random()*h*.8;
+    if(y/h>.68+(x/w-.5)**2*curve)continue;
+    const size=random()**5;
+    ctx.fillStyle='rgba(206,229,255,'+(.16+random()*.7)+')';
+    ctx.beginPath();ctx.arc(x,y,(.32+size*.87)*scale,0,Math.PI*2);ctx.fill();
+    if(size>.96){
+      ctx.fillRect(x-3*scale,y,6*scale,.4*scale);
+      ctx.fillRect(x,y-3*scale,.4*scale,6*scale);
+    }
+  }
+}
+let timer;
+window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(draw,120)});
+draw();
+</script>
+</body>
+</html>
