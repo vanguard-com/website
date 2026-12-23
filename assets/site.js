@@ -31,7 +31,9 @@ if (demo) {
     audio = null;
     label.textContent = "Hear the cues";
     status.textContent = message;
-    document.querySelector(".sound").classList.remove("active");
+    document
+      .querySelectorAll(".sound span")
+      .forEach((el) => el.getAnimations().forEach((effect) => effect.cancel()));
   }
   demo.onclick = async () => {
     if (audio) {
@@ -43,7 +45,21 @@ if (demo) {
       label.textContent = "Stop demo";
       await ctx.resume();
       if (ctx !== audio) return;
-      document.querySelector(".sound").classList.add("active");
+      const sides = document.querySelectorAll(".sound span");
+      function illuminate(time, pan) {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        sides.forEach((el, index) => {
+          if (pan && pan !== (index ? 1 : -1)) return;
+          el.animate(
+            [
+              { opacity: 0, transform: "scaleY(.94)" },
+              { opacity: 0.85, transform: "scaleY(1.18)", offset: 0.26 },
+              { opacity: 0, transform: "scaleY(1)" },
+            ],
+            { delay: Math.max(0, (time - ctx.currentTime) * 1000), duration: pan ? 290 : 490 },
+          );
+        });
+      }
       // Match llumi's framing model and two-note confirmation chime.
       function tone(time, hz, pan, length = 0.12) {
         const osc = ctx.createOscillator(),
@@ -56,6 +72,7 @@ if (demo) {
         gain.gain.linearRampToValueAtTime(0.105, t + 0.015);
         gain.gain.linearRampToValueAtTime(0, t + length);
         osc.connect(gain).connect(stereo).connect(ctx.destination);
+        illuminate(t, pan);
         osc.start(t);
         osc.stop(t + length);
       }
@@ -78,4 +95,16 @@ if (demo) {
     }
   };
   window.addEventListener("pagehide", () => stop());
+}
+
+// Reveal each card once, leaving content visible if scripts are unavailable.
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const reveal = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("enter");
+      reveal.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll(".grid .card").forEach((card) => reveal.observe(card));
 }

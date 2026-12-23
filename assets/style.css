@@ -154,9 +154,9 @@ nav [aria-current] {
 .hero {
   position: relative;
   min-height: clamp(770px, 100svh, 1230px);
-  background:
-    linear-gradient(transparent 90%, #03050b),
-    url(earth.webp) center/100% 100%;
+  isolation: isolate;
+  overflow: clip;
+  --earth: url(earth.webp);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -189,14 +189,6 @@ nav [aria-current] {
 }
 .sound:before {
   filter: drop-shadow(0 0 12px #348aff);
-}
-.active:before {
-  animation: pulse 0.64s ease-in-out infinite alternate;
-}
-@keyframes pulse {
-  to {
-    transform: scaleY(0.45);
-  }
 }
 h1,
 h2,
@@ -519,7 +511,7 @@ details p {
     font-size: 18px;
   }
   .hero {
-    background-image: linear-gradient(transparent 90%, #03050b), url(portrait.webp);
+    --earth: url(portrait.webp);
     min-height: max(763px, 100svh);
     padding: 90px 0 max(182px, 22svh);
   }
@@ -663,5 +655,138 @@ details p {
   }
   #caption:not(:empty) {
     font-size: 13px;
+  }
+}
+
+.ai {
+  color: #91cbff;
+  font-weight: 520;
+  font-size: 0.74em;
+  letter-spacing: -0.05em;
+  margin-left: -0.18em;
+  margin-top: 0.15em;
+}
+@media (max-width: 365px) {
+  header.wrap {
+    gap: 4px;
+    width: 94%;
+  }
+  header .top {
+    padding: 0 10px;
+  }
+  header .brand {
+    font-size: 23px;
+  }
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    linear-gradient(transparent 90%, #03050b),
+    var(--earth) center/100% 100%;
+}
+.sound span {
+  position: absolute;
+  inset: 0;
+  background: url(wave.svg) center/100% 100% no-repeat;
+  opacity: 0;
+  filter: brightness(1.6) drop-shadow(0 0 8px #48bcff);
+  pointer-events: none;
+}
+.sound .left {
+  clip-path: inset(0 50% 0 0);
+}
+.sound .right {
+  clip-path: inset(0 0 0 50%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .sound::before,
+  .sound::after {
+    animation: tune 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero h1,
+  .hero p,
+  .hero .actions {
+    animation: rise 0.72s ease-out backwards;
+  }
+  .hero p {
+    animation-delay: 0.08s;
+  }
+  .hero .actions {
+    animation-delay: 0.16s;
+  }
+  .card.enter {
+    animation: rise 0.68s cubic-bezier(0.19, 1, 0.35, 1) backwards;
+  }
+  @media (min-width: 901px) {
+    .card.enter:nth-child(2) {
+      animation-delay: 85ms;
+    }
+    .card.enter:nth-child(3) {
+      animation-delay: 170ms;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    .hero::before {
+      animation: orbit linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+  @media (hover: hover) {
+    .card,
+    .read,
+    .art svg,
+    .pill svg,
+    .down svg {
+      transition:
+        translate 0.35s ease,
+        border-color 0.35s ease,
+        scale 0.42s ease;
+    }
+    a.card:hover {
+      translate: 0 -5px;
+    }
+    a.card:hover .art svg {
+      scale: 1.08;
+    }
+    a.card:hover .read {
+      translate: 5px 0;
+    }
+    .top:hover svg {
+      translate: 2px -2px;
+    }
+    .down:hover svg {
+      translate: 0 4px;
+    }
+  }
+}
+@keyframes tune {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0;
+  }
+  48% {
+    transform: scaleY(1.08);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.15;
+    transform: translateY(18px);
+  }
+}
+@keyframes orbit {
+  to {
+    transform: translateY(11%);
   }
 }
