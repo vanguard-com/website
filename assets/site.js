@@ -97,14 +97,33 @@ if (demo) {
   window.addEventListener("pagehide", () => stop());
 }
 
-// Reveal each card once, leaving content visible if scripts are unavailable.
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const reveal = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("enter");
-      reveal.unobserve(entry.target);
-    }
-  });
-  document.querySelectorAll(".grid .card").forEach((card) => reveal.observe(card));
+// Stage only off-screen cards. Let touch, keyboard and wheel scrolling stay native.
+const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+if ("IntersectionObserver" in window && motion.matches) {
+  const cards = document.querySelectorAll(".grid .card");
+  const threshold = 0.18;
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < threshold) continue;
+        entry.target.classList.replace("waiting", "enter");
+        reveal.unobserve(entry.target);
+      }
+    },
+    { threshold },
+  );
+
+  for (const card of cards) {
+    if (card.getBoundingClientRect().top < innerHeight) continue;
+    card.classList.add("waiting");
+    reveal.observe(card);
+  }
+  motion.addEventListener(
+    "change",
+    () => {
+      reveal.disconnect();
+      cards.forEach((card) => card.classList.remove("waiting", "enter"));
+    },
+    { once: true },
+  );
 }
