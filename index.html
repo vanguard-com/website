@@ -1,99 +1,299 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vanguard AI — Coming soon</title>
-<meta name="description" content="Vanguard AI is coming soon.">
-<meta name="theme-color" content="#030613">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%235cbaff' d='M0 6h15l17 31L49 6h15L32 62Z'/%3E%3C/svg%3E">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#030613;color:white;font-family:Arial,Helvetica,sans-serif}
-main{position:relative;height:100vh;height:100svh;min-height:320px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 76%,#1658c5,transparent 53%)}
-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-section{position:absolute;top:40%;transform:translateY(-50%);width:100%;text-align:center}
-.brand{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:clamp(21px,min(2.4vw,4.4vh),34px);letter-spacing:-.045em;font-weight:600}
-svg{width:1.38em;height:auto}
-h1{font-size:min(13.5vw,15vh,158px);letter-spacing:-.078em;font-weight:500;line-height:1.07;margin:.28em .07em 0 0;background:linear-gradient(white 40%,#bcd6ff);background-clip:text;color:transparent}
-footer{position:absolute;bottom:6%;display:flex;align-items:center;justify-content:center;width:100%;gap:20px;color:#bbcee8;font:12px monospace;letter-spacing:.16em}
-footer:before,footer:after{content:'';width:clamp(32px,6vw,100px);height:1px;background:linear-gradient(90deg,transparent,#527298)}
-footer:after{transform:scaleX(-1)}
-</style>
-</head>
-<body>
-<main>
-<canvas aria-hidden="true"></canvas>
-<section>
-<div class="brand">
-<svg aria-hidden="true" viewBox="0 0 64 55">
-<path fill="#fff" d="M0 1h15l17 30L49 1h15L32 55Z"/>
-<path fill="#65ceff" d="M21 1h22L32 20Z"/>
-</svg>
-Vanguard AI</div>
-<h1>Coming soon</h1>
-</section>
-<footer>vanguard-ai.app</footer>
-</main>
-<script>
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
-function draw(){
-  const scale=Math.min(devicePixelRatio,2,2400/canvas.clientWidth);
-  const w=canvas.width=Math.round(canvas.clientWidth*scale);
-  const h=canvas.height=Math.round(canvas.clientHeight*scale);
-  let seed=2026;
-  function random(){seed=seed*16807%2147483647;return seed/2147483647}
-  const noise=Float32Array.from({length:65536},random);
-  function cloud(x,y){
-    const a=Math.floor(x),b=Math.floor(y),i=a+256*b;
-    const u=x-a,v=y-b;
-    return ((1-u)*noise[i&65535]+u*noise[(i+1)&65535])*(1-v)
-      + ((1-u)*noise[(i+256)&65535]+u*noise[(i+257)&65535])*v;
-  }
-  const curve=Math.min(.58,.38*w/h);
-  const frame=ctx.createImageData(w,h), pixels=frame.data;
-  for(let x=0;x<w;x++){
-    const dx=x/w-.5, edge=.683+dx*dx*curve;
-    const light=Math.exp(-dx*dx*13);
-    for(let y=0;y<h;y++){
-      const d=edge-y/h, i=4*(y*w+x);
-      let r=2,g=5,b=14;
-      if(d>=0){
-        const haze=Math.exp(-d*5)*(.22+.78*light);
-        const glow=Math.exp(-d*27)*(.35+.65*light);
-        r+=5*haze+21*glow;g+=45*haze+95*glow;b+=153*haze+160*glow;
-      }else{
-        const depth=Math.sqrt(-d);
-        const texture=cloud(x/110,depth*34)*.45+cloud(x/35,depth*100)*.32+
-          cloud(x/10,depth*350)*.16+random()*.07;
-        const ocean=Math.exp(d*21)*(.2+.8*light)*texture**2;
-        r+=43*ocean;g+=158*ocean;b+=330*ocean;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>llumi | Accessible video camera for blind and low-vision creators</title>
+    <meta
+      name="description"
+      content="Frame yourself by ear with llumi, a voice-guided video camera for blind and low-vision creators. Hear framing cues, check lighting and review your recordings."
+    />
+    <link rel="canonical" href="https://vanguard-ai.app/" />
+    <link rel="icon" href="/assets/icon.png" />
+    <link rel="apple-touch-icon" href="/assets/icon.png" />
+    <meta name="theme-color" content="#03050b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="llumi by Project Vanguard" />
+    <meta
+      property="og:title"
+      content="llumi | Accessible video camera for blind and low-vision creators"
+    />
+    <meta
+      property="og:description"
+      content="Frame yourself by ear with llumi, a voice-guided video camera for blind and low-vision creators. Hear framing cues, check lighting and review your recordings."
+    />
+    <meta property="og:image" content="https://vanguard-ai.app/assets/share.jpg" />
+    <meta property="og:image:alt" content="llumi — Frame yourself by ear" />
+    <meta property="og:url" content="https://vanguard-ai.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "url": "https://vanguard-ai.app/",
+        "name": "llumi | Accessible video camera for blind and low-vision creators",
+        "description": "Frame yourself by ear with llumi, a voice-guided video camera for blind and low-vision creators. Hear framing cues, check lighting and review your recordings.",
+        "inLanguage": "en",
+        "publisher": { "@type": "Organization", "name": "Project Vanguard" },
+        "mainEntity": {
+          "@type": "MobileApplication",
+          "name": "Lumi AI App",
+          "alternateName": "llumi",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "iOS",
+          "downloadUrl": "https://apps.apple.com/app/id6847361200",
+          "image": "https://vanguard-ai.app/assets/icon.png",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
       }
-      const rim=Math.exp(-Math.abs(d)*260)*(.3+.7*light);
-      const flare=light**8*Math.exp(-Math.abs(d)*60);
-      const grain=random()*3-1.5;
-      pixels[i]=r+rim*196+flare*100+grain;
-      pixels[i+1]=g+rim*231+flare*120+grain;
-      pixels[i+2]=b+rim*255+flare*130+grain;
-      pixels[i+3]=255;
-    }
-  }
-  ctx.putImageData(frame,0,0);
-  for(let n=0;n<w*h/(scale*scale*1100);n++){
-    const x=random()*w,y=random()*h*.8;
-    if(y/h>.68+(x/w-.5)**2*curve)continue;
-    const size=random()**5;
-    ctx.fillStyle='rgba(206,229,255,'+(.16+random()*.7)+')';
-    ctx.beginPath();ctx.arc(x,y,(.32+size*.87)*scale,0,Math.PI*2);ctx.fill();
-    if(size>.96){
-      ctx.fillRect(x-3*scale,y,6*scale,.4*scale);
-      ctx.fillRect(x,y-3*scale,.4*scale,6*scale);
-    }
-  }
-}
-let timer;
-window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(draw,120)});
-draw();
-</script>
-</body>
+    </script>
+    <script src="/assets/site.js" defer></script>
+  </head>
+  <body class="home">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="/" aria-label="llumi home"><img src="/assets/icon.png" alt="" />llumi</a>
+      <button id="menu" aria-expanded="false" aria-label="Menu" aria-controls="nav">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M3 8h18M3 16h18" />
+        </svg>
+      </button>
+      <nav id="nav" aria-label="Main">
+        <a href="/#features">Features</a><a href="/guides/">Guides</a><a href="/support/">Support</a>
+      </nav>
+      <a class="pill top" href="https://apps.apple.com/app/id6847361200"
+        >Get the app
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 19 19 5M5 5h14v14" /></svg
+      ></a>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="sound" aria-hidden="true"><img src="/assets/icon.png" alt="" /></div>
+        <h1>Frame yourself by ear.</h1>
+        <p>
+          A voice-guided camera for blind and low-vision creators. Film independently with sound and
+          vibration.
+        </p>
+        <div class="actions">
+          <a class="pill primary" href="https://apps.apple.com/app/id6847361200"
+            ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.2 1c.2 2.9-2.2 5.4-5 5.3 0-2.6 2.3-5.1 5-5.3ZM21 8.4c-4.4 2.6-3.5 8 .6 9.3-1.1 2.9-3.2 5.7-5 5.4-1.6-.2-2.2-1-4-1-1.9 0-2.9 1-4.3 1C5 23 1.9 16.2 2 12.7 2 8.6 4.5 6 7.8 6c1.9 0 3.6 1.2 4.7 1.2 1.2 0 3.1-1.3 5-1.2 1.6.1 2.8.8 3.5 2.4Z"
+              />
+            </svg>
+            App Store</a
+          ><button class="pill" id="demo">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 11v2m3-6v10m3-8v6m3-12v18m3-14v10m3-8v6m3-4v2" /></svg
+            ><span>Hear the cues</span>
+          </button>
+        </div>
+        <div id="caption" role="status"></div>
+        <a class="down" href="#features" aria-label="Explore features"
+          ><svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 9l7 7 7-7" /></svg
+        ></a>
+      </section>
+      <section id="features" class="block wrap">
+        <p class="eyebrow">llumi 2.0 preview</p>
+        <h2>From setup to playback.</h2>
+        <p>
+          Check the light on your face, hear which objects are behind you and record with quiet vibration
+          cues. The upcoming update adds more ways to plan your shot.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <div class="preview">
+              <img
+                loading="lazy"
+                class=""
+                src="/assets/4.webp"
+                alt="Tutorial with a Try Record button"
+              />
+            </div>
+            <div class="copy">
+              <h3>Practise the controls</h3>
+              <p>
+                Follow spoken lessons and try recording without saving a video. Choose voice, tones or
+                vibration for guidance.
+              </p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="preview">
+              <img
+                loading="lazy"
+                class="plan"
+                src="/assets/2.webp"
+                alt="Plan my shot with controls for face position and distance"
+              />
+            </div>
+            <div class="copy">
+              <h3>Choose your framing</h3>
+              <p>
+                Say “a close-up in the centre” or set the position yourself. Follow directional tones
+                until a chime confirms you’re in frame.
+              </p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="preview">
+              <img
+                loading="lazy"
+                class="review"
+                src="/assets/5.webp"
+                alt="Sample review showing 92% in frame and playback controls"
+              />
+            </div>
+            <div class="copy">
+              <h3>Review your take</h3>
+              <p>
+                Hear how long your face stayed in frame. Play the clip, try another take or share it
+                straight from your phone.
+              </p>
+            </div>
+          </div>
+        </div>
+        <p class="small">
+          Preview screens with sample results. The current iOS release is listed as
+          <a href="https://apps.apple.com/app/id6847361200">Lumi AI App</a>.
+        </p>
+      </section>
+      <section class="block wrap guides">
+        <p class="eyebrow">Filming guides</p>
+        <h2>Make your next take easier.</h2>
+        <div class="grid">
+          <a href="/guides/frame-yourself-by-ear/" class="card"
+            ><div aria-hidden="true" class="art frame">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0M7 18c1-5 9-5 10 0"
+                />
+              </svg>
+            </div>
+            <div class="copy">
+              <h3>How to frame yourself by ear</h3>
+              <p>
+                Learn what the tones mean and how to get your face in frame without checking the screen.
+              </p>
+              <span class="read">Read guide →</span>
+            </div></a
+          ><a href="/guides/lighting-for-self-recording/" class="card"
+            ><div aria-hidden="true" class="art light">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5M20 20l-1.5-1.5M4 20l1.5-1.5M20 4l-1.5 1.5"
+                />
+              </svg>
+            </div>
+            <div class="copy">
+              <h3>How to check lighting before filming</h3>
+              <p>
+                Use a window, a light scan and a short test recording to find even light on your face.
+              </p>
+              <span class="read">Read guide →</span>
+            </div></a
+          ><a href="/guides/record-with-voiceover-or-talkback/" class="card"
+            ><div aria-hidden="true" class="art audio">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 11v2m3-6v10m3-8v6m3-12v18m3-14v10m3-8v6m3-4v2" />
+              </svg>
+            </div>
+            <div class="copy">
+              <h3>How to keep screen reader speech out of videos</h3>
+              <p>
+                Choose between microphone audio and a silent video, then check the recording before a
+                long take.
+              </p>
+              <span class="read">Read guide →</span>
+            </div></a
+          >
+        </div>
+      </section>
+      <section class="end">
+        <img src="/assets/icon.png" alt="" />
+        <h2>Ready to record?</h2>
+        <p>Free on iPhone and iPad as Lumi AI App.<br />No ads or account required.</p>
+        <div class="actions">
+          <a class="pill primary" href="https://apps.apple.com/app/id6847361200"
+            ><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M17.2 1c.2 2.9-2.2 5.4-5 5.3 0-2.6 2.3-5.1 5-5.3ZM21 8.4c-4.4 2.6-3.5 8 .6 9.3-1.1 2.9-3.2 5.7-5 5.4-1.6-.2-2.2-1-4-1-1.9 0-2.9 1-4.3 1C5 23 1.9 16.2 2 12.7 2 8.6 4.5 6 7.8 6c1.9 0 3.6 1.2 4.7 1.2 1.2 0 3.1-1.3 5-1.2 1.6.1 2.8.8 3.5 2.4Z"
+              />
+            </svg>
+            App Store</a
+          ><a class="pill" href="/support/">Get support</a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <div>
+        <a class="brand" href="/" aria-label="llumi home"><img src="/assets/icon.png" alt="" />llumi</a>
+        <p>By Project Vanguard</p>
+      </div>
+      <div class="links">
+        <a href="/guides/">Guides</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a
+        ><a href="mailto:projectvanguard.sg@gmail.com">Contact</a>
+      </div>
+    </footer>
+  </body>
 </html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vanguard-ai.app/sitemap.xml
