@@ -829,12 +829,6 @@ details p {
   letter-spacing: -0.04em;
   color: #abd9ff;
 }
-.lead {
-  max-width: 640px;
-  margin: 24px auto 0;
-  font-size: 19px;
-  text-wrap: balance;
-}
 .goal {
   margin-top: 56px;
   font-size: 20px;
