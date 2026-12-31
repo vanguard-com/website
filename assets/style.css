@@ -805,3 +805,66 @@ details p {
     transform: translateY(28px);
   }
 }
+
+.people,
+.modules,
+.stats {
+  list-style: none;
+  padding: 0;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.people .card {
+  flex: 0 1 calc((100% - 40px) / 3);
+}
+.modules {
+  grid-template-columns: repeat(2, 1fr);
+}
+.initials {
+  font-size: 58px;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  color: #abd9ff;
+}
+.lead {
+  max-width: 640px;
+  margin: 24px auto 0;
+  font-size: 19px;
+  text-wrap: balance;
+}
+.goal {
+  margin-top: 56px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px 72px;
+  margin: 24px 0 0;
+  color: var(--muted);
+}
+.stats strong {
+  display: block;
+  color: white;
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+}
+@media (max-width: 900px) {
+  .people .card {
+    flex-basis: 100%;
+  }
+  .modules {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .stats {
+    flex-direction: column;
+  }
+}
